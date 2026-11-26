@@ -19,7 +19,7 @@ export default function AuthLayout() {
         headerShown: true,
       }}
     >
-      <Stack.Screen name="login2" />
+      <Stack.Screen name="login" />
       <Stack.Screen name="signup" />
     </Stack>
   )
