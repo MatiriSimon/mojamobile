@@ -19,9 +19,9 @@ Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` secrets. `SUPABASE_URL` is commonly a
 The Expo app invokes functions through `lib/edgeFunctions.ts`, for example:
 
 ```ts
-await invokeEdgeFunction('create-campaign', {
-  title: 'New campaign',
-  description: 'Campaign details',
+await invokeEdgeFunction("create-campaign", {
+  title: "New campaign",
+  description: "Campaign details",
   goal_amount: 10000,
-})
+});
 ```
