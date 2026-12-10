@@ -14,5 +14,8 @@
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
     "expo-sqlite.d.ts"
+  ],
+  "exclude": [
+    "supabase/functions/**"
   ]
 }

@@ -23,12 +23,36 @@ Deno.serve(async (req) => {
   const description =
     typeof body.description === "string" ? body.description.trim() : "";
   const goalAmount = Number(body.goal_amount);
+  const endDate = typeof body.end_date === "string" && body.end_date
+    ? body.end_date
+    : null;
+  const coverImageUrl = typeof body.cover_image_url === "string" &&
+      body.cover_image_url.trim()
+    ? body.cover_image_url.trim()
+    : null;
 
   if (!title || !Number.isFinite(goalAmount) || goalAmount <= 0) {
     return jsonResponse(
       { error: "title and a positive goal_amount are required" },
       400,
     );
+  }
+
+  if (endDate && (
+    !/^\d{4}-\d{2}-\d{2}$/.test(endDate) ||
+    Number.isNaN(Date.parse(`${endDate}T00:00:00Z`)) ||
+    new Date(`${endDate}T00:00:00Z`) <= new Date(new Date().toISOString().slice(0, 10))
+  )) {
+    return jsonResponse({ error: "end_date must be a future date in YYYY-MM-DD format" }, 400);
+  }
+
+  if (coverImageUrl) {
+    try {
+      const url = new URL(coverImageUrl);
+      if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error();
+    } catch {
+      return jsonResponse({ error: "cover_image_url must be a valid HTTP or HTTPS URL" }, 400);
+    }
   }
 
   const { data, error } = await supabase
@@ -40,6 +64,8 @@ Deno.serve(async (req) => {
       goal_amount: goalAmount,
       raised_amount: 0,
       status: "active",
+      end_date: endDate,
+      cover_image_url: coverImageUrl,
     })
     .select()
     .single();

@@ -13,11 +13,11 @@ import AuthProvider from '@/providers/authProvider'
 // Separate RootNavigator so we can access the AuthContext
 function RootNavigator() {
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: true }} />
-      <Stack.Screen name="(root)" options={{ headerShown: true }} />
-      <Stack.Screen name="(auth)" options={{ headerShown: true }} />
-      <Stack.Screen name="+not-found" options={{ headerShown: true }} />
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="(root)" />
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="+not-found" />
     </Stack>
   )
 }

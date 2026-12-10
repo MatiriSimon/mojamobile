@@ -8,7 +8,13 @@ enabled = true
 verify_jwt = true
 
 [functions.donate]
-verify_jwt = true
+verify_jwt = false
+
+[functions.donation-status]
+verify_jwt = false
+
+[functions.payment-webhook]
+verify_jwt = false
 
 [functions.close-campaign]
 verify_jwt = true
