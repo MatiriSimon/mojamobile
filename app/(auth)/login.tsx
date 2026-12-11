@@ -11,13 +11,21 @@ export default function Login() {
 
   async function signInWithEmail() {
     setLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password,
-    })
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
 
-    if (error) Alert.alert(error.message)
-    setLoading(false)
+      if (error) Alert.alert('Sign in failed', error.message)
+    } catch (error) {
+      Alert.alert(
+        'Sign in failed',
+        error instanceof Error ? error.message : 'Unable to sign in. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (

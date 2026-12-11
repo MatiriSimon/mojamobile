@@ -9,28 +9,37 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 
   // Fetch the claims once, and subscribe to auth state changes
   useEffect(() => {
-    const fetchClaims = async () => {
-      // Don't set loading here if we want to wait for the profile too
-      const { data, error } = await supabase.auth.getClaims()
+    let claimsRequestId = 0
 
-      if (error) {
+    const fetchClaims = async (requestId: number) => {
+      try {
+        const { data, error } = await supabase.auth.getClaims()
+        if (requestId !== claimsRequestId) return
+        if (error) console.error('Error fetching claims:', error)
+        setClaims(data?.claims ?? null)
+      } catch (error) {
+        if (requestId !== claimsRequestId) return
         console.error('Error fetching claims:', error)
+        setClaims(null)
       }
-
-      setClaims(data?.claims ?? null)
     }
 
-    fetchClaims()
+    void fetchClaims(++claimsRequestId)
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, _session) => {
+    } = supabase.auth.onAuthStateChange((_event, _session) => {
       console.log('Auth state changed:', { event: _event })
       if (_event === 'SIGNED_OUT') {
+        claimsRequestId++
         setClaims(null)
       } else {
-        const { data } = await supabase.auth.getClaims()
-        setClaims(data?.claims ?? null)
+        const requestId = ++claimsRequestId
+        setTimeout(() => {
+          if (requestId === claimsRequestId) {
+            void fetchClaims(requestId)
+          }
+        }, 0)
       }
     })
 
