@@ -22,7 +22,7 @@ export default function CreateCampaignScreen() {
   async function submit() {
     setError('')
     const goalAmount = Number(goal)
-    if (!title.trim() || !description.trim()) return setError('Add a title and a story for your fundraiser.')
+    if (!title.trim() || !description.trim()) return setError('Add a title and a story for your campaign.')
     if (!Number.isFinite(goalAmount) || goalAmount <= 0) return setError('Enter a goal amount greater than zero.')
     if (endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(endDate) || Number.isNaN(Date.parse(`${endDate}T00:00:00`)) || new Date(`${endDate}T00:00:00`) <= new Date(new Date().toDateString()))) {
       return setError('Enter a future end date in YYYY-MM-DD format.')
@@ -47,7 +47,7 @@ export default function CreateCampaignScreen() {
       })
       router.replace(`/campaigns/${campaign.id}`)
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Your fundraiser could not be created. Please try again.')
+      setError(submitError instanceof Error ? submitError.message : 'Your campaign could not be created. Please try again.')
     } finally {
       setSubmitting(false)
     }
@@ -58,9 +58,9 @@ export default function CreateCampaignScreen() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.kicker}>START SOMETHING GOOD</Text>
-      <Text style={styles.heading}>Create a fundraiser</Text>
+      <Text style={styles.heading}>Create a campaign</Text>
       <Text style={styles.text}>Tell your community what you’re raising money for. All amounts are in Kenyan shillings.</Text>
-      <Text style={styles.label}>Fundraiser title *</Text>
+      <Text style={styles.label}>Campaign title *</Text>
       <TextInput value={title} onChangeText={setTitle} maxLength={100} placeholder="What are you raising money for?" style={styles.input} />
       <Text style={styles.label}>Your story *</Text>
       <TextInput value={description} onChangeText={setDescription} multiline textAlignVertical="top" maxLength={5000} placeholder="Explain why this matters and how funds will be used." style={[styles.input, styles.multiline]} />
@@ -72,7 +72,7 @@ export default function CreateCampaignScreen() {
       <TextInput value={coverUrl} onChangeText={setCoverUrl} autoCapitalize="none" keyboardType="url" placeholder="https://example.com/image.jpg" style={styles.input} />
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <Pressable disabled={submitting} onPress={submit} style={[styles.button, submitting && styles.disabled]}>
-        {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Create fundraiser</Text>}
+        {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Create campaign</Text>}
       </Pressable>
     </ScrollView>
   )

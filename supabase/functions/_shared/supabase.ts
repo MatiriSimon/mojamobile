@@ -3,21 +3,45 @@
 // eslint-disable-next-line import/no-unresolved
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+function getDefaultKey(keysName: string, legacyName: string) {
+  const keysValue = Deno.env.get(keysName);
+  if (keysValue !== undefined) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(keysValue);
+    } catch {
+      throw new Error(`Supabase ${keysName} configuration is invalid`);
+    }
+
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error(`Supabase ${keysName} configuration is invalid`);
+    }
+    const defaultKey = (parsed as Record<string, unknown>).default;
+    if (typeof defaultKey !== "string" || !defaultKey) {
+      throw new Error(`Supabase ${keysName} has no default key`);
+    }
+    return defaultKey;
+  }
+
+  const legacyKey = Deno.env.get(legacyName);
+  if (!legacyKey) throw new Error(`Supabase ${legacyName} is not configured`);
+  return legacyKey;
+}
+
 export function createAdminClient() {
   const url = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !serviceRoleKey) {
-    throw new Error("Supabase service configuration is missing");
-  }
-  return createClient(url, serviceRoleKey, {
+  if (!url) throw new Error("Supabase URL is not configured");
+  return createClient(url, getDefaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"), {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
 
 export function createUserClient(req: Request) {
+  const url = Deno.env.get("SUPABASE_URL");
+  if (!url) throw new Error("Supabase URL is not configured");
   return createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+    url,
+    getDefaultKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"),
     {
       global: {
         headers: { Authorization: req.headers.get("Authorization") ?? "" },

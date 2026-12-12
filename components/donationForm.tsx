@@ -19,7 +19,10 @@ type DonationResponse = {
 
 function requestKey() {
   return globalThis.crypto?.randomUUID?.() ??
-    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+    'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (character) => {
+      const random = Math.floor(Math.random() * 16)
+      return (character === 'x' ? random : (random & 0x3) | 0x8).toString(16)
+    })
 }
 
 export function DonationForm({ campaign }: { campaign: Campaign }) {
@@ -37,6 +40,8 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
   const [timedOut, setTimedOut] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const attemptId = attempt?.id
+  const attemptStatus = attempt?.payment_status
 
   async function checkStatus(donationId: string) {
     setChecking(true)
@@ -48,7 +53,7 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
       setAttempt(result.donation)
       setTimedOut(false)
       if (result.donation.payment_status === 'successful') {
-        setNotice('Payment confirmed. Thank you for supporting this fundraiser!')
+        setNotice('Payment confirmed. Thank you for supporting this campaign!')
       } else if (result.donation.payment_status === 'failed') {
         setNotice('The payment was not completed. You can try again with the same or another payment method.')
         setPaymentUrl(null)
@@ -64,7 +69,7 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
   }
 
   useEffect(() => {
-    if (!attempt || attempt.payment_status !== 'pending') return
+    if (!attemptId || attemptStatus !== 'pending') return
     let active = true
     let attempts = 0
     const timer = setInterval(async () => {
@@ -76,13 +81,13 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
       attempts += 1
       try {
         const result = await invokeEdgeFunction<{ donation: DonationAttempt }>('donation-status', {
-          donation_id: attempt.id,
+          donation_id: attemptId,
         })
         if (!active) return
         setAttempt(result.donation)
         if (result.donation.payment_status !== 'pending') {
           setNotice(result.donation.payment_status === 'successful'
-            ? 'Payment confirmed. Thank you for supporting this fundraiser!'
+            ? 'Payment confirmed. Thank you for supporting this campaign!'
             : 'The payment was not completed. You can try again.')
           setPaymentUrl(null)
         }
@@ -91,7 +96,7 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
       }
     }, 5000)
     return () => { active = false; clearInterval(timer) }
-  }, [attempt?.id, attempt?.payment_status])
+  }, [attemptId, attemptStatus])
 
   async function submit() {
     setError('')
@@ -208,7 +213,7 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
           <Text style={styles.label}>Donor name (optional)</Text>
           <TextInput value={donorName} onChangeText={setDonorName} maxLength={100} placeholder="Leave blank to donate anonymously" style={styles.input} />
           <Text style={styles.label}>Message (optional)</Text>
-          <TextInput value={message} onChangeText={setMessage} multiline maxLength={500} placeholder="Leave a note for the fundraiser" style={[styles.input, styles.multiline]} />
+          <TextInput value={message} onChangeText={setMessage} multiline maxLength={500} placeholder="Leave a note for the campaign" style={[styles.input, styles.multiline]} />
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <Pressable disabled={submitting || campaign.status !== 'active'} onPress={submit} style={[styles.button, submitting && styles.disabled]}>
             {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Donate {amount ? formatKES(Number(amount) || 0) : ''}</Text>}
@@ -236,7 +241,7 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
       {completed ? (
         <View style={styles.statusCard}>
           <Text style={styles.successTitle}>Thank you for giving!</Text>
-          <Text style={styles.help}>Your payment has been confirmed and is now included in the fundraiser total.</Text>
+          <Text style={styles.help}>Your payment has been confirmed and is now included in the campaign total.</Text>
         </View>
       ) : null}
       {notice && !pending && !completed && !failed ? <Text style={styles.help}>{notice}</Text> : null}

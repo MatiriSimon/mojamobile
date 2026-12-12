@@ -2,11 +2,11 @@ import { supabase } from '@/lib/supabase'
 
 export type Campaign = {
   id: string
-  owner_id: string
+  creator_id: string
   title: string
   description: string
   goal_amount: number
-  raised_amount: number
+  current_amount: number
   cover_image_url: string | null
   end_date: string | null
   status: 'active' | 'closed'
@@ -27,8 +27,8 @@ export function formatKES(amount: number) {
   })}`
 }
 
-export function campaignProgress(campaign: Pick<Campaign, 'raised_amount' | 'goal_amount'>) {
-  return Math.min(100, Math.max(0, (Number(campaign.raised_amount) / Number(campaign.goal_amount)) * 100))
+export function campaignProgress(campaign: Pick<Campaign, 'current_amount' | 'goal_amount'>) {
+  return Math.min(100, Math.max(0, (Number(campaign.current_amount) / Number(campaign.goal_amount)) * 100))
 }
 
 export async function fetchCampaigns({
@@ -42,10 +42,10 @@ export async function fetchCampaigns({
 } = {}) {
   let request = supabase
     .from('campaigns')
-    .select('id, owner_id, title, description, goal_amount, raised_amount, cover_image_url, end_date, status, created_at', { count: 'exact' })
+    .select('id, creator_id, title, description, goal_amount, current_amount, cover_image_url, end_date, status, created_at', { count: 'exact' })
     .eq('status', 'active')
     .or(`end_date.is.null,end_date.gte.${new Date().toISOString().slice(0, 10)}`)
-    .order('raised_amount', { ascending: false })
+    .order('current_amount', { ascending: false })
     .range(from, to)
 
   if (query.trim()) request = request.ilike('title', `%${query.trim()}%`)

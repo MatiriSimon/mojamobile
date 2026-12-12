@@ -58,11 +58,11 @@ Deno.serve(async (req) => {
   const { data, error } = await supabase
     .from("campaigns")
     .insert({
-      owner_id: user.id,
+      creator_id: user.id,
       title,
       description,
       goal_amount: goalAmount,
-      raised_amount: 0,
+      current_amount: 0,
       status: "active",
       end_date: endDate,
       cover_image_url: coverImageUrl,

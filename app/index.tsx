@@ -4,21 +4,52 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { CampaignCard } from '@/components/campaignsCard'
 import { Campaign, fetchCampaigns } from '@/lib/campaigns'
 
+const PAGE_SIZE = 3
+
 export default function LandingScreen() {
   const router = useRouter()
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
+  const [count, setCount] = useState(0)
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
+  const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
     let active = true
-    fetchCampaigns({ to: 2 })
-      .then(({ campaigns: popular }) => { if (active) setCampaigns(popular) })
-      .catch(() => { if (active) setError('We couldn’t load fundraisers. Check your connection and try again.') })
+    setLoading(true)
+    setError('')
+    fetchCampaigns({ from: 0, to: PAGE_SIZE - 1 })
+      .then((result) => {
+        if (!active) return
+        setCampaigns(result.campaigns)
+        setCount(result.count)
+      })
+      .catch(() => { if (active) setError('We couldn’t load campaigns. Check your connection and try again.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [])
+  }, [retryCount])
+
+  async function loadMoreCampaigns() {
+    setLoadingMore(true)
+    setError('')
+    try {
+      const result = await fetchCampaigns({
+        from: campaigns.length,
+        to: campaigns.length + PAGE_SIZE - 1,
+      })
+      setCampaigns((current) => {
+        const existingIds = new Set(current.map((campaign) => campaign.id))
+        return [...current, ...result.campaigns.filter((campaign) => !existingIds.has(campaign.id))]
+      })
+      setCount(result.count)
+    } catch {
+      setError('More campaigns could not be loaded. Please try again.')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -29,27 +60,27 @@ export default function LandingScreen() {
       <View style={styles.hero}>
         <Text style={styles.eyebrow}>GIVING THAT BRINGS US TOGETHER</Text>
         <Text style={styles.headline}>Small acts.{'\n'}Big change.</Text>
-        <Text style={styles.intro}>Discover trusted community fundraisers or start one of your own. Every contribution moves a good idea forward.</Text>
+        <Text style={styles.intro}>Discover trusted community campaigns or start one of your own. Every contribution moves a good idea forward.</Text>
         <View style={styles.heroActions}>
-          <Pressable style={styles.primaryButton} onPress={() => router.push('/campaigns/index')}>
-            <Text style={styles.primaryButtonText}>Explore fundraisers</Text>
+          <Pressable style={styles.primaryButton} onPress={() => router.push('/campaigns')}>
+            <Text style={styles.primaryButtonText}>Explore campaigns</Text>
           </Pressable>
-          <Link href="/(root)/createCampaign" style={styles.secondaryButton}>Start a fundraiser</Link>
+          <Link href="/(root)/createCampaign" style={styles.secondaryButton}>Start a campaign</Link>
         </View>
       </View>
       <View style={styles.searchBox}>
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder="Search fundraisers"
+          placeholder="Search campaigns"
           placeholderTextColor="#7A8881"
           returnKeyType="search"
-          onSubmitEditing={() => router.push({ pathname: '/campaigns/index', params: { q: search.trim() } })}
+          onSubmitEditing={() => router.push({ pathname: '/campaigns', params: { q: search.trim() } })}
           style={styles.searchInput}
-          accessibilityLabel="Search fundraisers"
+          accessibilityLabel="Search campaigns"
         />
         <Pressable
-          onPress={() => router.push({ pathname: '/campaigns/index', params: { q: search.trim() } })}
+          onPress={() => router.push({ pathname: '/campaigns', params: { q: search.trim() } })}
           style={styles.searchButton}
           accessibilityRole="button"
           accessibilityLabel="Search"
@@ -60,26 +91,31 @@ export default function LandingScreen() {
       <View style={styles.sectionHeading}>
         <View>
           <Text style={styles.sectionLabel}>MAKING AN IMPACT</Text>
-          <Text style={styles.sectionTitle}>Popular fundraisers</Text>
+          <Text style={styles.sectionTitle}>Popular campaigns</Text>
         </View>
-        <Link href="/campaigns/index" style={styles.allLink}>See all</Link>
+        <Link href="/campaigns" style={styles.allLink}>See all</Link>
       </View>
       {loading ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
       {!loading && error ? (
         <View style={styles.stateBox}>
           <Text style={styles.stateText}>{error}</Text>
-          <Pressable onPress={() => { setLoading(true); setError(''); fetchCampaigns({ to: 2 }).then(({ campaigns: rows }) => setCampaigns(rows)).catch(() => setError('We couldn’t load fundraisers. Check your connection and try again.')).finally(() => setLoading(false)) }}>
+          <Pressable onPress={() => setRetryCount((value) => value + 1)}>
             <Text style={styles.retry}>Try again</Text>
           </Pressable>
         </View>
       ) : null}
       {!loading && !error && campaigns.length === 0 ? (
-        <View style={styles.stateBox}><Text style={styles.stateText}>No fundraisers yet. Be the first to start one.</Text></View>
+        <View style={styles.stateBox}><Text style={styles.stateText}>No campaigns yet. Be the first to start one.</Text></View>
       ) : null}
       {campaigns.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} />)}
+      {!loading && !error && campaigns.length > 0 && campaigns.length < count ? (
+        <Pressable disabled={loadingMore} style={styles.moreButton} onPress={loadMoreCampaigns}>
+          {loadingMore ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.moreButtonText}>Load more campaigns</Text>}
+        </Pressable>
+      ) : null}
       <View style={styles.footer}>
         <Text style={styles.footerTitle}>Your community can make a difference.</Text>
-        <Text style={styles.footerText}>Create a fundraiser and invite people to be part of something meaningful.</Text>
+        <Text style={styles.footerText}>Create a campaign and invite people to be part of something meaningful.</Text>
         <Link href="/signup" style={styles.footerLink}>Create an account</Link>
       </View>
     </ScrollView>
@@ -113,6 +149,8 @@ const styles = StyleSheet.create({
   stateBox: { padding: 20, backgroundColor: '#FFFFFF', borderRadius: 12, marginBottom: 16, alignItems: 'center', gap: 8 },
   stateText: { color: '#5D6A64', textAlign: 'center', lineHeight: 22 },
   retry: { color: '#176B52', fontWeight: '700' },
+  moreButton: { backgroundColor: '#17382C', padding: 14, alignItems: 'center', borderRadius: 10, marginBottom: 16 },
+  moreButtonText: { color: '#FFFFFF', fontWeight: '700' },
   footer: { backgroundColor: '#17382C', padding: 22, borderRadius: 16, marginTop: 12 },
   footerTitle: { color: '#FFFFFF', fontWeight: '700', fontSize: 19 },
   footerText: { color: '#D4E5DC', lineHeight: 22, marginTop: 8 },

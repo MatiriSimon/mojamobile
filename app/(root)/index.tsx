@@ -22,13 +22,13 @@ export default function DashboardScreen() {
     if (!claims?.sub) return
     let active = true
     supabase.from('campaigns')
-      .select('id, owner_id, title, description, goal_amount, raised_amount, cover_image_url, end_date, status, created_at')
-      .eq('owner_id', claims.sub)
+      .select('id, creator_id, title, description, goal_amount, current_amount, cover_image_url, end_date, status, created_at')
+      .eq('creator_id', claims.sub)
       .order('created_at', { ascending: false })
       .limit(3)
       .then(({ data, error: queryError }) => {
         if (!active) return
-        if (queryError) setError(`Your recent fundraisers could not be loaded: ${queryError.message}`)
+        if (queryError) setError(`Your recent campaigns could not be loaded: ${queryError.message}`)
         else setCampaigns((data ?? []) as Campaign[])
         setLoadingCampaigns(false)
       })
@@ -41,20 +41,20 @@ export default function DashboardScreen() {
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <Text style={styles.kicker}>YOUR MOJA DASHBOARD</Text>
       <Text style={styles.heading}>Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
-      <Text style={styles.intro}>Keep your community close and your fundraisers moving forward.</Text>
+      <Text style={styles.intro}>Keep your community close and your campaigns moving forward.</Text>
       <View style={styles.actions}>
         <Pressable onPress={() => router.push('/(root)/createCampaign')} style={styles.primary}>
-          <Text style={styles.primaryText}>＋  Create a fundraiser</Text>
+          <Text style={styles.primaryText}>＋  Create a campaign</Text>
         </Pressable>
-        <Link href="/(root)/myCampaigns" style={styles.secondary}>Manage my fundraisers</Link>
+        <Link href="/(root)/myCampaigns" style={styles.secondary}>Manage my campaigns</Link>
       </View>
       <View style={styles.sectionHeading}>
-        <Text style={styles.sectionTitle}>Recent fundraisers</Text>
+        <Text style={styles.sectionTitle}>Recent campaigns</Text>
         <Link href="/(root)/myCampaigns" style={styles.allLink}>See all</Link>
       </View>
       {loadingCampaigns ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
       {!loadingCampaigns && error ? <Text style={styles.error}>{error}</Text> : null}
-      {!loadingCampaigns && !error && campaigns.length === 0 ? <View style={styles.empty}><Text style={styles.body}>Your fundraisers will appear here once you create one.</Text></View> : null}
+      {!loadingCampaigns && !error && campaigns.length === 0 ? <View style={styles.empty}><Text style={styles.body}>Your campaigns will appear here once you create one.</Text></View> : null}
       {campaigns.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} />)}
       <View style={styles.signOut}><SignOutButton /></View>
     </ScrollView>

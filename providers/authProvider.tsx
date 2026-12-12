@@ -5,7 +5,9 @@ import { PropsWithChildren, useEffect, useState } from 'react'
 export default function AuthProvider({ children }: PropsWithChildren) {
   const [claims, setClaims] = useState<Record<string, any> | undefined | null>()
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [isAuthLoading, setIsAuthLoading] = useState(true)
+  const [isProfileLoading, setIsProfileLoading] = useState(false)
+  const isLoading = isAuthLoading || isProfileLoading
 
   // Fetch the claims once, and subscribe to auth state changes
   useEffect(() => {
@@ -21,6 +23,8 @@ export default function AuthProvider({ children }: PropsWithChildren) {
         if (requestId !== claimsRequestId) return
         console.error('Error fetching claims:', error)
         setClaims(null)
+      } finally {
+        if (requestId === claimsRequestId) setIsAuthLoading(false)
       }
     }
 
@@ -33,6 +37,7 @@ export default function AuthProvider({ children }: PropsWithChildren) {
       if (_event === 'SIGNED_OUT') {
         claimsRequestId++
         setClaims(null)
+        setIsAuthLoading(false)
       } else {
         const requestId = ++claimsRequestId
         setTimeout(() => {
@@ -55,29 +60,37 @@ export default function AuthProvider({ children }: PropsWithChildren) {
   // even without the underscore, it will not throw an error for unused variables, but it's a convention to indicate that they are intentionally unused
   // in fact __session is used in the onAuthStateChange callback, but we don't need it here, so we can ignore it
   useEffect(() => {
+    let active = true
     const fetchProfile = async () => {
-      setIsLoading(true)
-      try {
-        if (claims?.sub) {   
-          const { data, error } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', claims.sub)
-            .single()
-          
-          if (error) throw error
-          setProfile(data)
-        } else {
-          setProfile(null)
-        }
-      } catch (err) {
-        console.error('Error fetching profile:', err)
+      if (!claims?.sub) {
+        setProfile(null)
+        setIsProfileLoading(false)
+        return
       }
 
-      setIsLoading(false)
+      setIsProfileLoading(true)
+      setProfile(null)
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', claims.sub)
+          .single()
+
+        if (error) throw error
+        if (active) setProfile(data)
+      } catch (err) {
+        if (active) {
+          console.error('Error fetching profile:', err)
+          setProfile(null)
+        }
+      } finally {
+        if (active) setIsProfileLoading(false)
+      }
     }
 
-    fetchProfile()
+    void fetchProfile()
+    return () => { active = false }
   }, [claims])
 
   // Debug log for authentication state

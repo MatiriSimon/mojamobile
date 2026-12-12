@@ -30,29 +30,29 @@ export function CampaignCard({
         />
       ) : (
         <View style={[styles.image, styles.placeholder]}>
-          <Text style={styles.placeholderText}>A community-powered fundraiser</Text>
+          <Text style={styles.placeholderText}>A community-powered campaign</Text>
         </View>
       )}
       <View style={styles.content}>
         <Text style={styles.title}>{campaign.title}</Text>
-        <Text numberOfLines={3} style={styles.description}>{campaign.description || 'Support this community fundraiser.'}</Text>
+        <Text numberOfLines={3} style={styles.description}>{campaign.description || 'Support this community campaign.'}</Text>
         <ProgressBar progress={progress} />
         <View style={styles.amounts}>
-          <Text style={styles.raised}>{formatKES(Number(campaign.raised_amount))} raised</Text>
+          <Text style={styles.raised}>{formatKES(Number(campaign.current_amount))} raised</Text>
           <Text style={styles.goal}>of {formatKES(Number(campaign.goal_amount))}</Text>
         </View>
         {campaign.end_date ? (
           <Text style={styles.date}>Ends {new Date(campaign.end_date).toLocaleDateString()}</Text>
         ) : null}
         <View style={styles.actions}>
-          <Link href={`/campaigns/${campaign.id}`} style={styles.viewLink}>View fundraiser</Link>
+          <Link href={`/campaigns/${campaign.id}`} style={styles.viewLink}>View campaign</Link>
           {isOpen ? <Link href={`/campaigns/${campaign.id}/donate`} style={styles.donateLink}>Donate</Link> : <Text style={styles.closed}>Closed</Text>}
         </View>
         {onClose && campaign.status === 'active' ? (
           <View style={styles.closeActions}>
             {confirmingClose ? (
               <>
-                <Text style={styles.confirmText}>Close this fundraiser?</Text>
+                <Text style={styles.confirmText}>Close this campaign?</Text>
                 <Pressable disabled={closing} onPress={() => { void onClose(); setConfirmingClose(false) }}>
                   <Text style={styles.closeLink}>{closing ? 'Closing…' : 'Confirm'}</Text>
                 </Pressable>
@@ -62,7 +62,7 @@ export function CampaignCard({
               </>
             ) : (
               <Pressable onPress={() => setConfirmingClose(true)}>
-                <Text style={styles.closeLink}>Close fundraiser</Text>
+                <Text style={styles.closeLink}>Close campaign</Text>
               </Pressable>
             )}
           </View>

@@ -33,7 +33,7 @@ export default function CampaignDiscoveryScreen() {
           setCampaigns(result.campaigns)
           setCount(result.count)
         })
-        .catch(() => { if (active) setError('Could not load fundraisers. Please check your connection and try again.') })
+        .catch(() => { if (active) setError('Could not load campaigns. Please check your connection and try again.') })
         .finally(() => { if (active) setLoading(false) })
     }, 250)
     return () => { active = false; clearTimeout(timer) }
@@ -47,7 +47,7 @@ export default function CampaignDiscoveryScreen() {
       setCampaigns((current) => [...current, ...result.campaigns])
       setCount(result.count)
     } catch {
-      setError('More fundraisers could not be loaded. Please try again.')
+      setError('More campaigns could not be loaded. Please try again.')
     } finally {
       setLoadingMore(false)
     }
@@ -56,12 +56,12 @@ export default function CampaignDiscoveryScreen() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.kicker}>DISCOVER</Text>
-      <Text style={styles.heading}>Fundraisers</Text>
+      <Text style={styles.heading}>Campaigns</Text>
       <Text style={styles.intro}>Find a cause you care about and help bring it closer to its goal.</Text>
-      <TextInput value={query} onChangeText={setQuery} placeholder="Search by fundraiser title" style={styles.search} accessibilityLabel="Search by fundraiser title" />
+      <TextInput value={query} onChangeText={setQuery} placeholder="Search by campaign title" style={styles.search} accessibilityLabel="Search by campaign title" />
       {loading ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
       {!loading && !error && campaigns.length === 0 ? (
-        <View style={styles.state}><Text style={styles.stateText}>{query ? 'No fundraisers match your search.' : 'There are no active fundraisers right now.'}</Text></View>
+        <View style={styles.state}><Text style={styles.stateText}>{query ? 'No campaigns match your search.' : 'There are no active campaigns right now.'}</Text></View>
       ) : null}
       {campaigns.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} />)}
       {error ? <View style={styles.state}><Text style={styles.stateText}>{error}</Text><Pressable onPress={() => setRetryCount((value) => value + 1)}><Text style={styles.retry}>Try again</Text></Pressable></View> : null}

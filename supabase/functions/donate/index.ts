@@ -57,7 +57,7 @@ async function startMpesaPayment(
 ) {
   const shortcode = requiredSecret("MPESA_SHORTCODE");
   const passkey = requiredSecret("MPESA_PASSKEY");
-  const callbackUrl = `${requiredSecret("SUPABASE_URL").replace(/\/$/, "")}/functions/v1/payment-webhook?gateway=mpesa`;
+  const callbackUrl = `${requiredSecret("SUPABASE_URL").replace(/\/$/, "")}/functions/v1/mpesa-webhook`;
   const { token, host } = await getMpesaAccessToken();
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
   const password = btoa(`${shortcode}${passkey}${timestamp}`);
@@ -154,7 +154,8 @@ Deno.serve(async (req) => {
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 500) : null;
 
   if (!campaignId || !["mpesa", "paystack"].includes(String(gateway)) ||
-    !Number.isFinite(amount) || amount <= 0 || !requestKey || requestKey.length > 100) {
+    !Number.isFinite(amount) || amount <= 0 ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
     return jsonResponse({ error: "A campaign, valid payment method, positive amount, and request key are required." }, 400);
   }
   if (gateway === "mpesa" && !Number.isInteger(amount)) {
@@ -174,8 +175,8 @@ Deno.serve(async (req) => {
   const user = auth.user;
   const admin = createAdminClient();
   const { data: existing, error: existingError } = await admin.from("donations")
-    .select("id, payment_status, gateway, checkout_request_id, gateway_transaction_id, payment_url, campaign_id, amount, email, phone_number, donor_id, donor_name, message")
-    .eq("idempotency_key", requestKey)
+    .select("id, payment_status, gateway, checkout_request_id, gateway_transaction_id, campaign_id, amount, email, phone_number, donor_id, donor_name, message")
+    .eq("id", requestKey)
     .maybeSingle();
   if (existingError) {
     return jsonResponse({ error: "Could not check for a previous payment attempt. Please try again." }, 500);
@@ -196,8 +197,8 @@ Deno.serve(async (req) => {
     }
     return jsonResponse({
       donation: existing,
-      payment_url: existing.payment_url ?? null,
-      message: "This payment attempt is already in progress.",
+      payment_url: null,
+      message: "This payment attempt is already in progress. Check its status before trying again.",
     });
   }
 
@@ -205,14 +206,15 @@ Deno.serve(async (req) => {
     .select("id, title, status, end_date")
     .eq("id", campaignId)
     .maybeSingle();
-  if (campaignError) return jsonResponse({ error: "Could not verify this fundraiser. Please try again." }, 500);
-  if (!campaign) return jsonResponse({ error: "Fundraiser not found." }, 404);
+  if (campaignError) return jsonResponse({ error: "Could not verify this campaign. Please try again." }, 500);
+  if (!campaign) return jsonResponse({ error: "Campaign not found." }, 404);
   if (campaign.status !== "active" || (campaign.end_date && campaign.end_date < new Date().toISOString().slice(0, 10))) {
-    return jsonResponse({ error: "This fundraiser is not accepting donations." }, 409);
+    return jsonResponse({ error: "This campaign is not accepting donations." }, 409);
   }
 
   const { data: donation, error: insertError } = await admin.from("donations")
     .insert({
+      id: requestKey,
       campaign_id: campaignId,
       donor_id: user?.id ?? null,
       donor_name: donorName || null,
@@ -224,7 +226,6 @@ Deno.serve(async (req) => {
       email: email || null,
       phone_number: phone,
       message: message || null,
-      idempotency_key: requestKey,
     })
     .select("id, payment_status, gateway")
     .single();
@@ -251,7 +252,6 @@ Deno.serve(async (req) => {
     const update: Record<string, string> = {};
     if (payment.checkout_request_id) update.checkout_request_id = payment.checkout_request_id;
     if (payment.gateway_transaction_id) update.gateway_transaction_id = payment.gateway_transaction_id;
-    if (payment.payment_url) update.payment_url = payment.payment_url;
     const { error: updateError } = await admin.from("donations").update(update).eq("id", donation.id);
     if (updateError) throw new Error("Payment started but its status could not be saved. Check donation status before retrying.");
     return jsonResponse({

@@ -8,7 +8,7 @@ export class EdgeFunctionError extends Error {
 }
 
 export async function invokeEdgeFunction<T>(
-  name: "create-campaign" | "donate" | "close-campaign" | "donation-status",
+  name: "create-campaign" | "donate" | "close-campaign" | "donation-status" | "campaign-supporters",
   body: Record<string, unknown>,
 ): Promise<T> {
   const { data, error } = await supabase.functions.invoke<T>(name, { body });

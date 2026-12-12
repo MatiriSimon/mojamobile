@@ -21,10 +21,10 @@ export default function MyCampaignsScreen() {
     setError('')
     const { data, error: queryError } = await supabase
       .from('campaigns')
-      .select('id, owner_id, title, description, goal_amount, raised_amount, cover_image_url, end_date, status, created_at')
-      .eq('owner_id', claims.sub)
+      .select('id, creator_id, title, description, goal_amount, current_amount, cover_image_url, end_date, status, created_at')
+      .eq('creator_id', claims.sub)
       .order('created_at', { ascending: false })
-    if (queryError) setError(`Your fundraisers could not be loaded: ${queryError.message}`)
+    if (queryError) setError(`Your campaigns could not be loaded: ${queryError.message}`)
     else setCampaigns((data ?? []) as Campaign[])
     setLoading(false)
   }, [claims?.sub])
@@ -36,7 +36,7 @@ export default function MyCampaignsScreen() {
       await invokeEdgeFunction('close-campaign', { campaign_id: campaignId })
       await loadCampaigns()
     } catch (closeError) {
-      setError(closeError instanceof Error ? closeError.message : 'Could not close the fundraiser.')
+      setError(closeError instanceof Error ? closeError.message : 'Could not close the campaign.')
     } finally {
       setClosingId(null)
     }
@@ -53,10 +53,10 @@ export default function MyCampaignsScreen() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <Text style={styles.kicker}>YOUR IMPACT</Text>
-      <Text style={styles.heading}>My fundraisers</Text>
+      <Text style={styles.heading}>My campaigns</Text>
       {loading ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
       {error ? <View style={styles.state}><Text style={styles.body}>{error}</Text><Pressable onPress={loadCampaigns}><Text style={styles.retry}>Try again</Text></Pressable></View> : null}
-      {!loading && !error && campaigns.length === 0 ? <View style={styles.state}><Text style={styles.body}>You haven’t created a fundraiser yet.</Text></View> : null}
+      {!loading && !error && campaigns.length === 0 ? <View style={styles.state}><Text style={styles.body}>You haven’t created a campaign yet.</Text></View> : null}
       {campaigns.map((campaign) => (
         <CampaignCard
           key={campaign.id}

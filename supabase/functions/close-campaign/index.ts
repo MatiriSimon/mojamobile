@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     .from("campaigns")
     .update({ status: "closed" })
     .eq("id", campaignId)
-    .eq("owner_id", user.id)
+    .eq("creator_id", user.id)
     .select()
     .maybeSingle();
 
