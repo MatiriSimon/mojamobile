@@ -1,7 +1,4 @@
-// Deno resolves npm: specifiers; ESLint's Node resolver does not.
-
-// eslint-disable-next-line import/no-unresolved
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
 function getDefaultKey(keysName: string, legacyName: string) {
   const keysValue = Deno.env.get(keysName);
