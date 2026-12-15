@@ -9,7 +9,7 @@ export default function AuthLayout() {
   useEffect(() => {
     // If the user is already logged in, redirect them to the dashboard
     if (isLoggedIn) {
-      router.replace('/(root)')
+      router.replace('/(dashboard)')
     }
   }, [isLoggedIn, router])
 

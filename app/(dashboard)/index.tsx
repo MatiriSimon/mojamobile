@@ -7,7 +7,7 @@ import { useAuthContext } from '@/hooks/useAuthContext'
 import { Campaign } from '@/lib/campaigns'
 import { supabase } from '@/lib/supabase'
 
-export default function DashboardScreen() {
+export default function Dashboard() {
   const { profile, claims, isLoggedIn, isLoading } = useAuthContext()
   const router = useRouter()
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
@@ -39,18 +39,18 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
-      <Text style={styles.kicker}>YOUR MOJA DASHBOARD</Text>
+      <Text style={styles.kicker}>YOUR DASHBOARD</Text>
       <Text style={styles.heading}>Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
       <Text style={styles.intro}>Keep your community close and your campaigns moving forward.</Text>
       <View style={styles.actions}>
-        <Pressable onPress={() => router.push('/(root)/createCampaign')} style={styles.primary}>
+        <Pressable onPress={() => router.push('/(dashboard)/createCampaign')} style={styles.primary}>
           <Text style={styles.primaryText}>＋  Create a campaign</Text>
         </Pressable>
-        <Link href="/(root)/myCampaigns" style={styles.secondary}>Manage my campaigns</Link>
+        <Link href="/(dashboard)/myCampaigns" style={styles.secondary}>Manage my campaigns</Link>
       </View>
       <View style={styles.sectionHeading}>
         <Text style={styles.sectionTitle}>Recent campaigns</Text>
-        <Link href="/(root)/myCampaigns" style={styles.allLink}>See all</Link>
+        <Link href="/(dashboard)/myCampaigns" style={styles.allLink}>See all</Link>
       </View>
       {loadingCampaigns ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
       {!loadingCampaigns && error ? <Text style={styles.error}>{error}</Text> : null}

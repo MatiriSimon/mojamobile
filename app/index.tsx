@@ -65,7 +65,7 @@ export default function LandingScreen() {
           <Pressable style={styles.primaryButton} onPress={() => router.push('/campaigns')}>
             <Text style={styles.primaryButtonText}>Explore campaigns</Text>
           </Pressable>
-          <Link href="/(root)/createCampaign" style={styles.secondaryButton}>Start a campaign</Link>
+          <Link href="/(dashboard)/createCampaign" style={styles.secondaryButton}>Start a campaign</Link>
         </View>
       </View>
       <View style={styles.searchBox}>
