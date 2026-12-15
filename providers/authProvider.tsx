@@ -33,7 +33,6 @@ export default function AuthProvider({ children }: PropsWithChildren) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, _session) => {
-      console.log('Auth state changed:', { event: _event })
       if (_event === 'SIGNED_OUT') {
         claimsRequestId++
         setClaims(null)
@@ -92,9 +91,6 @@ export default function AuthProvider({ children }: PropsWithChildren) {
     void fetchProfile()
     return () => { active = false }
   }, [claims])
-
-  // Debug log for authentication state
-  console.log('[AuthProvider]', { claims, isLoggedIn: !!claims?.sub, isLoading });
 
   return (
     <AuthContext.Provider
