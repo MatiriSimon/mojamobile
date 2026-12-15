@@ -52,7 +52,7 @@ export default function DonateScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F6F8F6' },
-  content: { padding: 20, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  content: { padding: 20, paddingBottom: 48, width: '100%' },
   back: { color: '#176B52', fontWeight: '700', paddingVertical: 10, marginBottom: 12 },
   loading: { marginVertical: 36 },
   kicker: { color: '#398166', fontSize: 11, letterSpacing: 1.4, fontWeight: '700' },

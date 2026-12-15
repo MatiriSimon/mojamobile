@@ -124,7 +124,7 @@ export default function LandingScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F6F8F6' },
-  content: { padding: 20, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  content: { padding: 20, paddingBottom: 48, width: '100%' },
   nav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 26 },
   brand: { fontSize: 24, fontWeight: '800', color: '#17382C', letterSpacing: -1 },
   brandAccent: { color: '#168A67' },

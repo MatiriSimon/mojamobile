@@ -180,7 +180,7 @@ export default function CampaignDetailsScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F6F8F6' },
-  content: { padding: 20, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  content: { padding: 20, paddingBottom: 48, width: '100%' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   retry: { color: '#176B52', fontWeight: '700', padding: 8 },
   image: { width: '100%', height: 230, borderRadius: 16, backgroundColor: '#EAF3EE', marginBottom: 20 },

@@ -71,7 +71,7 @@ export default function MyCampaignsScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F6F8F6' },
-  content: { padding: 20, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  content: { padding: 20, paddingBottom: 48, width: '100%' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   kicker: { color: '#398166', fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
   heading: { color: '#17382C', fontSize: 30, fontWeight: '800', marginBottom: 20, marginTop: 4 },

@@ -76,7 +76,7 @@ export default function CampaignDiscoveryScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#F6F8F6' },
-  content: { padding: 20, paddingBottom: 48, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  content: { padding: 20, paddingBottom: 48, width: '100%' },
   kicker: { color: '#398166', fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
   heading: { color: '#17382C', fontSize: 32, fontWeight: '800', marginTop: 4 },
   intro: { color: '#5D6A64', lineHeight: 22, marginTop: 8, marginBottom: 20 },
