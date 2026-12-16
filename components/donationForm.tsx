@@ -205,7 +205,7 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
           {gateway === 'mpesa' ? (
             <>
               <Text style={[styles.label, { color: theme.text }]}>M-Pesa phone number *</Text>
-              <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="0712345678 or +254712345678" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+              <TextInput value={phone} onChangeText={setPhone} autoComplete="tel-national" textContentType="telephoneNumber" keyboardType="phone-pad" placeholder="0712345678 or +254712345678" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
               <Text style={[styles.help, { color: theme.muted }]}>We’ll send a payment prompt to this number. Approve it on your phone.</Text>
               <Text style={[styles.label, { color: theme.text }]}>Email (optional)</Text>
               <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />

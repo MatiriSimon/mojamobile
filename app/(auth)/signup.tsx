@@ -1,9 +1,11 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Alert, StyleSheet, View, TextInput, Pressable, Text } from 'react-native'
 import { supabase } from '@/lib/supabase'
 import { Link } from 'expo-router'
 import { useAppTheme } from '@/hooks/useColorScheme'
 import { Ionicons } from '@expo/vector-icons'
+import { loadSavedLoginEmails } from '@/utils/savedLoginEmails'
+import SavedEmailSuggestions from '@/components/savedEmailSuggestions'
 
 export default function Signup() {
   const theme = useAppTheme()
@@ -11,6 +13,31 @@ export default function Signup() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [savedEmails, setSavedEmails] = useState<string[]>([])
+  const [emailFocused, setEmailFocused] = useState(false)
+
+  function selectSavedEmail(savedEmail: string) {
+    setEmail(savedEmail)
+    setEmailFocused(false)
+  }
+
+  useEffect(() => {
+    let active = true
+
+    const loadEmails = async () => {
+      try {
+        const emails = await loadSavedLoginEmails()
+        if (active) setSavedEmails(emails)
+      } catch (error) {
+        console.error('Unable to load saved login emails:', error)
+      }
+    }
+
+    void loadEmails()
+    return () => {
+      active = false
+    }
+  }, [])
   
   async function signUpWithEmail() {
     setLoading(true)
@@ -35,14 +62,25 @@ export default function Signup() {
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={[styles.verticallySpaced, styles.mt20]}>
-       <TextInput
+        <TextInput
           onChangeText={(text) => setEmail(text)}
           value={email}
           placeholder="email@address.com"
           placeholderTextColor={theme.muted}
-          autoCapitalize={'none'}
+          autoComplete="email"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          onFocus={() => setEmailFocused(true)}
+          onBlur={() => setEmailFocused(false)}
           selectionColor={theme.primary}
+          textContentType="emailAddress"
           style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]}
+        />
+        <SavedEmailSuggestions
+          email={email}
+          emails={savedEmails}
+          focused={emailFocused}
+          onSelect={selectSavedEmail}
         />
       </View>
       <View style={styles.verticallySpaced}>
@@ -53,8 +91,10 @@ export default function Signup() {
             secureTextEntry={!showPassword}
             placeholder="Password"
             placeholderTextColor={theme.muted}
+            autoComplete="new-password"
             autoCapitalize={'none'}
             selectionColor={theme.primary}
+            textContentType="newPassword"
             style={[styles.passwordTextInput, { color: theme.text }]}
           />
           <Pressable
