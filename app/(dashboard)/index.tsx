@@ -6,8 +6,10 @@ import SignOutButton from '@/components/socialAuthButtons/signOutButton'
 import { useAuthContext } from '@/hooks/useAuthContext'
 import { Campaign } from '@/lib/campaigns'
 import { supabase } from '@/lib/supabase'
+import { useAppTheme } from '@/hooks/useColorScheme'
 
 export default function Dashboard() {
+  const theme = useAppTheme()
   const { profile, claims, isLoggedIn, isLoading } = useAuthContext()
   const router = useRouter()
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
@@ -35,49 +37,51 @@ export default function Dashboard() {
     return () => { active = false }
   }, [claims?.sub])
 
-  if (isLoading || !isLoggedIn) return <View style={styles.center}><ActivityIndicator color="#168A67" /></View>
+  if (isLoading || !isLoggedIn) return <View style={[styles.center, { backgroundColor: theme.background }]}><ActivityIndicator color={theme.primary} /></View>
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
-      <Text style={styles.kicker}>YOUR DASHBOARD</Text>
-      <Text style={styles.heading}>Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
-      <Text style={styles.intro}>Keep your community close and your campaigns moving forward.</Text>
+    <ScrollView style={[styles.page, { backgroundColor: theme.background }]} contentContainerStyle={styles.content}>
+      <View style={styles.topBar}>
+        <Text style={[styles.kicker, { color: theme.secondary }]}>YOUR DASHBOARD</Text>
+        <SignOutButton />
+      </View>
+      <Text style={[styles.heading, { color: theme.text }]}>Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
+      <Text style={[styles.intro, { color: theme.muted }]}>Keep your community close and your campaigns moving forward.</Text>
       <View style={styles.actions}>
-        <Pressable onPress={() => router.push('/(dashboard)/createCampaign')} style={styles.primary}>
-          <Text style={styles.primaryText}>＋  Create a campaign</Text>
+        <Pressable onPress={() => router.push('/(dashboard)/createCampaign')} style={[styles.primary, { backgroundColor: theme.primary }]}>
+          <Text style={[styles.primaryText, { color: theme.primaryText }]}>＋  Create a campaign</Text>
         </Pressable>
-        <Link href="/(dashboard)/myCampaigns" style={styles.secondary}>Manage my campaigns</Link>
+        <Link href="/(dashboard)/myCampaigns" style={[styles.secondary, { color: theme.secondary, borderColor: theme.accentBorder }]}>Manage my campaigns</Link>
       </View>
       <View style={styles.sectionHeading}>
-        <Text style={styles.sectionTitle}>Recent campaigns</Text>
-        <Link href="/(dashboard)/myCampaigns" style={styles.allLink}>See all</Link>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>Recent campaigns</Text>
+        <Link href="/(dashboard)/myCampaigns" style={[styles.allLink, { color: theme.secondary }]}>See all</Link>
       </View>
-      {loadingCampaigns ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
-      {!loadingCampaigns && error ? <Text style={styles.error}>{error}</Text> : null}
-      {!loadingCampaigns && !error && campaigns.length === 0 ? <View style={styles.empty}><Text style={styles.body}>Your campaigns will appear here once you create one.</Text></View> : null}
+      {loadingCampaigns ? <ActivityIndicator color={theme.primary} style={styles.loading} /> : null}
+      {!loadingCampaigns && error ? <Text style={[styles.error, { color: theme.danger, backgroundColor: theme.dangerSurface }]}>{error}</Text> : null}
+      {!loadingCampaigns && !error && campaigns.length === 0 ? <View style={[styles.empty, { backgroundColor: theme.surface }]}><Text style={[styles.body, { color: theme.muted }]}>Your campaigns will appear here once you create one.</Text></View> : null}
       {campaigns.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} />)}
-      <View style={styles.signOut}><SignOutButton /></View>
     </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F6F8F6' },
+  page: { flex: 1 },
   content: { padding: 20, paddingBottom: 48, width: '100%' },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  kicker: { color: '#398166', fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
-  heading: { color: '#17382C', fontSize: 30, fontWeight: '800', marginTop: 4 },
-  intro: { color: '#5D6A64', lineHeight: 22, marginTop: 8 },
+  kicker: { fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
+  heading: { fontSize: 30, fontWeight: '800', marginTop: 4 },
+  intro: { lineHeight: 22, marginTop: 8 },
   actions: { gap: 10, marginTop: 20, marginBottom: 28 },
-  primary: { backgroundColor: '#168A67', padding: 14, alignItems: 'center', borderRadius: 10 },
-  primaryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
-  secondary: { textAlign: 'center', color: '#176B52', fontWeight: '700', borderWidth: 1, borderColor: '#B9D8CA', borderRadius: 10, padding: 13, overflow: 'hidden' },
+  primary: { padding: 14, alignItems: 'center', borderRadius: 10 },
+  primaryText: { fontWeight: '700', fontSize: 16 },
+  secondary: { textAlign: 'center', fontWeight: '700', borderWidth: 1, borderRadius: 10, padding: 13, overflow: 'hidden' },
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  sectionTitle: { color: '#17382C', fontSize: 21, fontWeight: '800' },
-  allLink: { color: '#176B52', fontWeight: '700', padding: 8 },
+  sectionTitle: { fontSize: 21, fontWeight: '800' },
+  allLink: { fontWeight: '700', padding: 8 },
   loading: { marginVertical: 28 },
-  empty: { padding: 20, backgroundColor: '#FFFFFF', borderRadius: 12 },
-  body: { color: '#5D6A64', textAlign: 'center' },
-  error: { color: '#A32E2E', backgroundColor: '#FCECEC', padding: 12, borderRadius: 8 },
-  signOut: { marginTop: 24 },
+  empty: { padding: 20, borderRadius: 12 },
+  body: { textAlign: 'center' },
+  error: { padding: 12, borderRadius: 8 },
 })

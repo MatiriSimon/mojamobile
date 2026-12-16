@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { CampaignCard } from '@/components/campaignsCard'
 import { Campaign, fetchCampaigns } from '@/lib/campaigns'
+import { useAppTheme } from '@/hooks/useColorScheme'
 
 const PAGE_SIZE = 9
 
 export default function CampaignDiscoveryScreen() {
+  const theme = useAppTheme()
   const params = useLocalSearchParams<{ q?: string }>()
   const [query, setQuery] = useState(typeof params.q === 'string' ? params.q : '')
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
@@ -54,20 +56,28 @@ export default function CampaignDiscoveryScreen() {
   }
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.kicker}>DISCOVER</Text>
-      <Text style={styles.heading}>Campaigns</Text>
-      <Text style={styles.intro}>Find a cause you care about and help bring it closer to its goal.</Text>
-      <TextInput value={query} onChangeText={setQuery} placeholder="Search by campaign title" style={styles.search} accessibilityLabel="Search by campaign title" />
-      {loading ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
+    <ScrollView style={[styles.page, { backgroundColor: theme.background }]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Text style={[styles.kicker, { color: theme.secondary }]}>DISCOVER</Text>
+      <Text style={[styles.heading, { color: theme.text }]}>Campaigns</Text>
+      <Text style={[styles.intro, { color: theme.muted }]}>Find a cause you care about and help bring it closer to its goal.</Text>
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search by campaign title"
+        placeholderTextColor={theme.muted}
+        selectionColor={theme.primary}
+        style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]}
+        accessibilityLabel="Search by campaign title"
+      />
+      {loading ? <ActivityIndicator color={theme.primary} style={styles.loading} /> : null}
       {!loading && !error && campaigns.length === 0 ? (
-        <View style={styles.state}><Text style={styles.stateText}>{query ? 'No campaigns match your search.' : 'There are no active campaigns right now.'}</Text></View>
+        <View style={[styles.state, { backgroundColor: theme.surface }]}><Text style={[styles.stateText, { color: theme.muted }]}>{query ? 'No campaigns match your search.' : 'There are no active campaigns right now.'}</Text></View>
       ) : null}
       {campaigns.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} />)}
-      {error ? <View style={styles.state}><Text style={styles.stateText}>{error}</Text><Pressable onPress={() => setRetryCount((value) => value + 1)}><Text style={styles.retry}>Try again</Text></Pressable></View> : null}
+      {error ? <View style={[styles.state, { backgroundColor: theme.surface }]}><Text style={[styles.stateText, { color: theme.muted }]}>{error}</Text><Pressable onPress={() => setRetryCount((value) => value + 1)}><Text style={[styles.retry, { color: theme.secondary }]}>Try again</Text></Pressable></View> : null}
       {!loading && campaigns.length > 0 && campaigns.length < count ? (
-        <Pressable disabled={loadingMore} style={styles.moreButton} onPress={loadMore}>
-          {loadingMore ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.moreText}>Load more</Text>}
+        <Pressable disabled={loadingMore} style={[styles.moreButton, { backgroundColor: theme.primary }]} onPress={loadMore}>
+          {loadingMore ? <ActivityIndicator color={theme.primaryText} /> : <Text style={[styles.moreText, { color: theme.primaryText }]}>Load more</Text>}
         </Pressable>
       ) : null}
     </ScrollView>
@@ -75,16 +85,16 @@ export default function CampaignDiscoveryScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F6F8F6' },
+  page: { flex: 1 },
   content: { padding: 20, paddingBottom: 48, width: '100%' },
-  kicker: { color: '#398166', fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
-  heading: { color: '#17382C', fontSize: 32, fontWeight: '800', marginTop: 4 },
-  intro: { color: '#5D6A64', lineHeight: 22, marginTop: 8, marginBottom: 20 },
-  search: { backgroundColor: '#FFFFFF', borderColor: '#DDE5E0', borderWidth: 1, borderRadius: 10, padding: 13, color: '#17382C', marginBottom: 20 },
+  kicker: { fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
+  heading: { fontSize: 32, fontWeight: '800', marginTop: 4 },
+  intro: { lineHeight: 22, marginTop: 8, marginBottom: 20 },
+  search: { borderWidth: 1, borderRadius: 10, padding: 13, marginBottom: 20 },
   loading: { marginVertical: 36 },
-  state: { padding: 24, alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, gap: 8 },
-  stateText: { color: '#5D6A64', textAlign: 'center', lineHeight: 22 },
-  retry: { color: '#176B52', fontWeight: '700', padding: 8 },
-  moreButton: { backgroundColor: '#17382C', padding: 14, alignItems: 'center', borderRadius: 10, marginTop: 8 },
-  moreText: { color: '#FFFFFF', fontWeight: '700' },
+  state: { padding: 24, alignItems: 'center', borderRadius: 12, gap: 8 },
+  stateText: { textAlign: 'center', lineHeight: 22 },
+  retry: { fontWeight: '700', padding: 8 },
+  moreButton: { padding: 14, alignItems: 'center', borderRadius: 10, marginTop: 8 },
+  moreText: { fontWeight: '700' },
 })

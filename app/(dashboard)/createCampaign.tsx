@@ -3,8 +3,10 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { useRouter } from 'expo-router'
 import { useAuthContext } from '@/hooks/useAuthContext'
 import { invokeEdgeFunction } from '@/lib/edgeFunctions'
+import { useAppTheme } from '@/hooks/useColorScheme'
 
 export default function CreateCampaignScreen() {
+  const theme = useAppTheme()
   const { isLoggedIn, isLoading } = useAuthContext()
   const router = useRouter()
   const [title, setTitle] = useState('')
@@ -53,43 +55,43 @@ export default function CreateCampaignScreen() {
     }
   }
 
-  if (isLoading || !isLoggedIn) return <View style={styles.center}><ActivityIndicator color="#168A67" /></View>
+  if (isLoading || !isLoggedIn) return <View style={[styles.center, { backgroundColor: theme.background }]}><ActivityIndicator color={theme.primary} /></View>
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.kicker}>START SOMETHING GOOD</Text>
-      <Text style={styles.heading}>Create a campaign</Text>
-      <Text style={styles.text}>Tell your community what you’re raising money for. All amounts are in Kenyan shillings.</Text>
-      <Text style={styles.label}>Campaign title *</Text>
-      <TextInput value={title} onChangeText={setTitle} maxLength={100} placeholder="What are you raising money for?" style={styles.input} />
-      <Text style={styles.label}>Your story *</Text>
-      <TextInput value={description} onChangeText={setDescription} multiline textAlignVertical="top" maxLength={5000} placeholder="Explain why this matters and how funds will be used." style={[styles.input, styles.multiline]} />
-      <Text style={styles.label}>Goal amount (KES) *</Text>
-      <TextInput value={goal} onChangeText={setGoal} keyboardType="decimal-pad" placeholder="e.g. 50000" style={styles.input} />
-      <Text style={styles.label}>End date (optional)</Text>
-      <TextInput value={endDate} onChangeText={setEndDate} placeholder="YYYY-MM-DD" style={styles.input} />
-      <Text style={styles.label}>Cover image URL (optional)</Text>
-      <TextInput value={coverUrl} onChangeText={setCoverUrl} autoCapitalize="none" keyboardType="url" placeholder="https://example.com/image.jpg" style={styles.input} />
-      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-      <Pressable disabled={submitting} onPress={submit} style={[styles.button, submitting && styles.disabled]}>
-        {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Create campaign</Text>}
+    <ScrollView style={[styles.page, { backgroundColor: theme.background }]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Text style={[styles.kicker, { color: theme.secondary }]}>START SOMETHING GOOD</Text>
+      <Text style={[styles.heading, { color: theme.text }]}>Create a campaign</Text>
+      <Text style={[styles.text, { color: theme.muted }]}>Tell your community what you’re raising money for. All amounts are in Kenyan shillings.</Text>
+      <Text style={[styles.label, { color: theme.text }]}>Campaign title *</Text>
+      <TextInput value={title} onChangeText={setTitle} maxLength={100} placeholder="What are you raising money for?" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+      <Text style={[styles.label, { color: theme.text }]}>Your story *</Text>
+      <TextInput value={description} onChangeText={setDescription} multiline textAlignVertical="top" maxLength={5000} placeholder="Explain why this matters and how funds will be used." placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, styles.multiline, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+      <Text style={[styles.label, { color: theme.text }]}>Goal amount (KES) *</Text>
+      <TextInput value={goal} onChangeText={setGoal} keyboardType="decimal-pad" placeholder="e.g. 50000" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+      <Text style={[styles.label, { color: theme.text }]}>End date (optional)</Text>
+      <TextInput value={endDate} onChangeText={setEndDate} placeholder="YYYY-MM-DD" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+      <Text style={[styles.label, { color: theme.text }]}>Cover image URL (optional)</Text>
+      <TextInput value={coverUrl} onChangeText={setCoverUrl} autoCapitalize="none" keyboardType="url" placeholder="https://example.com/image.jpg" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+      {error ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.danger, backgroundColor: theme.dangerSurface }]}>{error}</Text> : null}
+      <Pressable disabled={submitting} onPress={submit} style={[styles.button, { backgroundColor: theme.primary }, submitting && styles.disabled]}>
+        {submitting ? <ActivityIndicator color={theme.primaryText} /> : <Text style={[styles.buttonText, { color: theme.primaryText }]}>Create campaign</Text>}
       </Pressable>
     </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F6F8F6' },
+  page: { flex: 1 },
   content: { padding: 20, paddingBottom: 48, width: '100%' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, padding: 24 },
-  kicker: { color: '#398166', fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
-  heading: { color: '#17382C', fontSize: 30, fontWeight: '800', marginTop: 4, marginBottom: 8 },
-  text: { color: '#5D6A64', lineHeight: 22, marginBottom: 18 },
-  label: { color: '#274A3D', fontWeight: '700', marginTop: 14, marginBottom: 7 },
-  input: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDE5E0', borderRadius: 9, padding: 13, color: '#17382C' },
+  kicker: { fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
+  heading: { fontSize: 30, fontWeight: '800', marginTop: 4, marginBottom: 8 },
+  text: { lineHeight: 22, marginBottom: 18 },
+  label: { fontWeight: '700', marginTop: 14, marginBottom: 7 },
+  input: { borderWidth: 1, borderRadius: 9, padding: 13 },
   multiline: { minHeight: 140 },
-  error: { color: '#A32E2E', backgroundColor: '#FCECEC', padding: 12, borderRadius: 8, lineHeight: 20, marginTop: 16 },
-  button: { backgroundColor: '#168A67', padding: 15, alignItems: 'center', borderRadius: 10, marginTop: 20 },
-  buttonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  error: { padding: 12, borderRadius: 8, lineHeight: 20, marginTop: 16 },
+  button: { padding: 15, alignItems: 'center', borderRadius: 10, marginTop: 20 },
+  buttonText: { fontWeight: '700', fontSize: 16 },
   disabled: { opacity: 0.65 },
 })

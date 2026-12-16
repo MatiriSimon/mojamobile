@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   buttonText: {
-    color: "#ffffff",
+    color: colors.primaryText,
     fontSize: 16,
     fontWeight: "600",
     textAlign: "center",

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import * as WebBrowser from 'expo-web-browser'
 import { Campaign, formatKES } from '@/lib/campaigns'
 import { EdgeFunctionError, invokeEdgeFunction } from '@/lib/edgeFunctions'
+import { useAppTheme } from '@/hooks/useColorScheme'
 
 type PaymentMethod = 'mpesa' | 'paystack'
 type DonationStatus = 'pending' | 'successful' | 'failed'
@@ -26,6 +27,7 @@ function requestKey() {
 }
 
 export function DonationForm({ campaign }: { campaign: Campaign }) {
+  const theme = useAppTheme()
   const [gateway, setGateway] = useState<PaymentMethod>('mpesa')
   const [amount, setAmount] = useState('')
   const [phone, setPhone] = useState('')
@@ -178,7 +180,7 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
     <View style={styles.container}>
       {!attempt || failed ? (
         <>
-          <Text style={styles.label}>Payment method</Text>
+          <Text style={[styles.label, { color: theme.text }]}>Payment method</Text>
           <View style={styles.methods}>
             {(['mpesa', 'paystack'] as const).map((method) => (
               <Pressable
@@ -186,88 +188,90 @@ export function DonationForm({ campaign }: { campaign: Campaign }) {
                 accessibilityRole="radio"
                 accessibilityState={{ selected: gateway === method }}
                 onPress={() => setGateway(method)}
-                style={[styles.method, gateway === method && styles.methodSelected]}
+                style={[
+                  styles.method,
+                  { backgroundColor: theme.surface, borderColor: theme.accentBorder },
+                  gateway === method && { backgroundColor: theme.accentSurface, borderColor: theme.accentBorder },
+                ]}
               >
-                <Text style={[styles.methodText, gateway === method && styles.methodTextSelected]}>
+                <Text style={[styles.methodText, { color: theme.muted }, gateway === method && { color: theme.secondary }]}>
                   {method === 'mpesa' ? 'M-Pesa' : 'Paystack'}
                 </Text>
               </Pressable>
             ))}
           </View>
-          <Text style={styles.label}>Amount (KES) *</Text>
-          <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 500" style={styles.input} />
+          <Text style={[styles.label, { color: theme.text }]}>Amount (KES) *</Text>
+          <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="e.g. 500" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
           {gateway === 'mpesa' ? (
             <>
-              <Text style={styles.label}>M-Pesa phone number *</Text>
-              <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="0712345678 or +254712345678" style={styles.input} />
-              <Text style={styles.help}>We’ll send a payment prompt to this number. Approve it on your phone.</Text>
-              <Text style={styles.label}>Email (optional)</Text>
-              <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" style={styles.input} />
+              <Text style={[styles.label, { color: theme.text }]}>M-Pesa phone number *</Text>
+              <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="0712345678 or +254712345678" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+              <Text style={[styles.help, { color: theme.muted }]}>We’ll send a payment prompt to this number. Approve it on your phone.</Text>
+              <Text style={[styles.label, { color: theme.text }]}>Email (optional)</Text>
+              <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
             </>
           ) : (
             <>
-              <Text style={styles.label}>Email *</Text>
-              <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" style={styles.input} />
+              <Text style={[styles.label, { color: theme.text }]}>Email *</Text>
+              <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
             </>
           )}
-          <Text style={styles.label}>Donor name (optional)</Text>
-          <TextInput value={donorName} onChangeText={setDonorName} maxLength={100} placeholder="Leave blank to donate anonymously" style={styles.input} />
-          <Text style={styles.label}>Message (optional)</Text>
-          <TextInput value={message} onChangeText={setMessage} multiline maxLength={500} placeholder="Leave a note for the campaign" style={[styles.input, styles.multiline]} />
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-          <Pressable disabled={submitting || campaign.status !== 'active'} onPress={submit} style={[styles.button, submitting && styles.disabled]}>
-            {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Donate {amount ? formatKES(Number(amount) || 0) : ''}</Text>}
+          <Text style={[styles.label, { color: theme.text }]}>Donor name (optional)</Text>
+          <TextInput value={donorName} onChangeText={setDonorName} maxLength={100} placeholder="Leave blank to donate anonymously" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+          <Text style={[styles.label, { color: theme.text }]}>Message (optional)</Text>
+          <TextInput value={message} onChangeText={setMessage} multiline maxLength={500} placeholder="Leave a note for the campaign" placeholderTextColor={theme.muted} selectionColor={theme.primary} style={[styles.input, styles.multiline, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]} />
+          {error ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.danger, backgroundColor: theme.dangerSurface }]}>{error}</Text> : null}
+          <Pressable disabled={submitting || campaign.status !== 'active'} onPress={submit} style={[styles.button, { backgroundColor: theme.primary }, submitting && styles.disabled]}>
+            {submitting ? <ActivityIndicator color={theme.primaryText} /> : <Text style={[styles.buttonText, { color: theme.primaryText }]}>Donate {amount ? formatKES(Number(amount) || 0) : ''}</Text>}
           </Pressable>
-          {failed ? <Text style={styles.help}>Previous attempt failed; this retry will create a new payment attempt.</Text> : null}
+          {failed ? <Text style={[styles.help, { color: theme.muted }]}>Previous attempt failed; this retry will create a new payment attempt.</Text> : null}
         </>
       ) : null}
 
       {pending ? (
-        <View style={styles.statusCard}>
-          <ActivityIndicator color="#168A67" />
-          <Text style={styles.statusTitle}>Payment pending</Text>
-          <Text style={styles.help}>{attempt.gateway === 'mpesa'
+        <View style={[styles.statusCard, { backgroundColor: theme.surface }]}>
+          <ActivityIndicator color={theme.primary} />
+          <Text style={[styles.statusTitle, { color: theme.secondary }]}>Payment pending</Text>
+          <Text style={[styles.help, { color: theme.muted }]}>{attempt.gateway === 'mpesa'
             ? 'Approve the M-Pesa prompt on your phone. Your donation will only count after M-Pesa confirms it.'
             : 'Complete checkout in Paystack. Your donation will only count after payment is confirmed.'}</Text>
-          {paymentUrl ? <Pressable onPress={() => WebBrowser.openBrowserAsync(paymentUrl)} style={styles.secondaryButton}><Text style={styles.secondaryText}>Open Paystack checkout</Text></Pressable> : null}
-          <Pressable disabled={checking} onPress={() => checkStatus(attempt.id)} style={styles.secondaryButton}>
-            {checking ? <ActivityIndicator color="#176B52" /> : <Text style={styles.secondaryText}>Check payment status</Text>}
+          {paymentUrl ? <Pressable onPress={() => WebBrowser.openBrowserAsync(paymentUrl)} style={[styles.secondaryButton, { backgroundColor: theme.accentSurface, borderColor: theme.accentBorder }]}><Text style={[styles.secondaryText, { color: theme.secondary }]}>Open Paystack checkout</Text></Pressable> : null}
+          <Pressable disabled={checking} onPress={() => checkStatus(attempt.id)} style={[styles.secondaryButton, { backgroundColor: theme.accentSurface, borderColor: theme.accentBorder }]}>
+            {checking ? <ActivityIndicator color={theme.secondary} /> : <Text style={[styles.secondaryText, { color: theme.secondary }]}>Check payment status</Text>}
           </Pressable>
-          {timedOut ? <Text style={styles.warning}>This is taking longer than expected. It’s still pending—not successful. Check again before retrying to avoid duplicate charges.</Text> : null}
-          {notice ? <Text style={styles.help}>{notice}</Text> : null}
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          {timedOut ? <Text style={[styles.warning, { color: theme.secondary, backgroundColor: theme.accentSurface }]}>This is taking longer than expected. It’s still pending—not successful. Check again before retrying to avoid duplicate charges.</Text> : null}
+          {notice ? <Text style={[styles.help, { color: theme.muted }]}>{notice}</Text> : null}
+          {error ? <Text accessibilityRole="alert" style={[styles.error, { color: theme.danger, backgroundColor: theme.dangerSurface }]}>{error}</Text> : null}
         </View>
       ) : null}
       {completed ? (
-        <View style={styles.statusCard}>
-          <Text style={styles.successTitle}>Thank you for giving!</Text>
-          <Text style={styles.help}>Your payment has been confirmed and is now included in the campaign total.</Text>
+        <View style={[styles.statusCard, { backgroundColor: theme.surface }]}>
+          <Text style={[styles.successTitle, { color: theme.secondary }]}>Thank you for giving!</Text>
+          <Text style={[styles.help, { color: theme.muted }]}>Your payment has been confirmed and is now included in the campaign total.</Text>
         </View>
       ) : null}
-      {notice && !pending && !completed && !failed ? <Text style={styles.help}>{notice}</Text> : null}
+      {notice && !pending && !completed && !failed ? <Text style={[styles.help, { color: theme.muted }]}>{notice}</Text> : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: { gap: 8 },
-  label: { color: '#274A3D', fontWeight: '700', marginTop: 12, marginBottom: 4 },
+  label: { fontWeight: '700', marginTop: 12, marginBottom: 4 },
   methods: { flexDirection: 'row', gap: 10 },
-  method: { flex: 1, padding: 13, borderRadius: 9, borderWidth: 1, borderColor: '#DDE5E0', alignItems: 'center', backgroundColor: '#FFFFFF' },
-  methodSelected: { borderColor: '#168A67', backgroundColor: '#E8F3EC' },
-  methodText: { color: '#5D6A64', fontWeight: '600' },
-  methodTextSelected: { color: '#176B52' },
-  input: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DDE5E0', borderRadius: 9, padding: 13, color: '#17382C' },
+  method: { flex: 1, padding: 13, borderRadius: 9, borderWidth: 1, alignItems: 'center' },
+  methodText: { fontWeight: '600' },
+  input: { borderWidth: 1, borderRadius: 9, padding: 13 },
   multiline: { minHeight: 90, textAlignVertical: 'top' },
-  help: { color: '#68756F', lineHeight: 21, marginTop: 4 },
-  button: { backgroundColor: '#168A67', padding: 15, alignItems: 'center', borderRadius: 10, marginTop: 14 },
-  buttonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  help: { lineHeight: 21, marginTop: 4 },
+  button: { padding: 15, alignItems: 'center', borderRadius: 10, marginTop: 14 },
+  buttonText: { fontWeight: '700', fontSize: 16 },
   disabled: { opacity: 0.65 },
-  error: { color: '#A32E2E', backgroundColor: '#FCECEC', padding: 12, borderRadius: 8, lineHeight: 20, marginTop: 8 },
-  statusCard: { backgroundColor: '#FFFFFF', borderRadius: 14, padding: 20, alignItems: 'center', gap: 11 },
-  statusTitle: { color: '#A36C13', fontWeight: '800', fontSize: 20 },
-  successTitle: { color: '#176B52', fontWeight: '800', fontSize: 21 },
-  secondaryButton: { width: '100%', padding: 12, alignItems: 'center', borderWidth: 1, borderColor: '#B9D8CA', borderRadius: 9, marginTop: 4 },
-  secondaryText: { color: '#176B52', fontWeight: '700' },
-  warning: { color: '#795916', backgroundColor: '#FFF5D9', padding: 12, borderRadius: 8, lineHeight: 20, textAlign: 'center' },
+  error: { padding: 12, borderRadius: 8, lineHeight: 20, marginTop: 8 },
+  statusCard: { borderRadius: 14, padding: 20, alignItems: 'center', gap: 11 },
+  statusTitle: { fontWeight: '800', fontSize: 20 },
+  successTitle: { fontWeight: '800', fontSize: 21 },
+  secondaryButton: { width: '100%', padding: 12, alignItems: 'center', borderWidth: 1, borderRadius: 9, marginTop: 4 },
+  secondaryText: { fontWeight: '700' },
+  warning: { padding: 12, borderRadius: 8, lineHeight: 20, textAlign: 'center' },
 })

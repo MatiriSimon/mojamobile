@@ -6,8 +6,10 @@ import { useAuthContext } from '@/hooks/useAuthContext'
 import { Campaign } from '@/lib/campaigns'
 import { invokeEdgeFunction } from '@/lib/edgeFunctions'
 import { supabase } from '@/lib/supabase'
+import { useAppTheme } from '@/hooks/useColorScheme'
 
 export default function MyCampaignsScreen() {
+  const theme = useAppTheme()
   const { claims, isLoggedIn, isLoading } = useAuthContext()
   const router = useRouter()
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
@@ -47,16 +49,16 @@ export default function MyCampaignsScreen() {
     if (!isLoading && isLoggedIn) void loadCampaigns()
   }, [claims?.sub, isLoggedIn, isLoading, router, loadCampaigns])
 
-  if (isLoading) return <View style={styles.center}><ActivityIndicator color="#168A67" /></View>
-  if (!isLoggedIn) return <View style={styles.center}><ActivityIndicator color="#168A67" /></View>
+  if (isLoading) return <View style={[styles.center, { backgroundColor: theme.background }]}><ActivityIndicator color={theme.primary} /></View>
+  if (!isLoggedIn) return <View style={[styles.center, { backgroundColor: theme.background }]}><ActivityIndicator color={theme.primary} /></View>
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
-      <Text style={styles.kicker}>YOUR IMPACT</Text>
-      <Text style={styles.heading}>My campaigns</Text>
-      {loading ? <ActivityIndicator color="#168A67" style={styles.loading} /> : null}
-      {error ? <View style={styles.state}><Text style={styles.body}>{error}</Text><Pressable onPress={loadCampaigns}><Text style={styles.retry}>Try again</Text></Pressable></View> : null}
-      {!loading && !error && campaigns.length === 0 ? <View style={styles.state}><Text style={styles.body}>You haven’t created a campaign yet.</Text></View> : null}
+    <ScrollView style={[styles.page, { backgroundColor: theme.background }]} contentContainerStyle={styles.content}>
+      <Text style={[styles.kicker, { color: theme.secondary }]}>YOUR IMPACT</Text>
+      <Text style={[styles.heading, { color: theme.text }]}>My campaigns</Text>
+      {loading ? <ActivityIndicator color={theme.primary} style={styles.loading} /> : null}
+      {error ? <View style={[styles.state, { backgroundColor: theme.surface }]}><Text style={[styles.body, { color: theme.muted }]}>{error}</Text><Pressable onPress={loadCampaigns}><Text style={[styles.retry, { color: theme.secondary }]}>Try again</Text></Pressable></View> : null}
+      {!loading && !error && campaigns.length === 0 ? <View style={[styles.state, { backgroundColor: theme.surface }]}><Text style={[styles.body, { color: theme.muted }]}>You haven’t created a campaign yet.</Text></View> : null}
       {campaigns.map((campaign) => (
         <CampaignCard
           key={campaign.id}
@@ -70,13 +72,13 @@ export default function MyCampaignsScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F6F8F6' },
+  page: { flex: 1 },
   content: { padding: 20, paddingBottom: 48, width: '100%' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  kicker: { color: '#398166', fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
-  heading: { color: '#17382C', fontSize: 30, fontWeight: '800', marginBottom: 20, marginTop: 4 },
+  kicker: { fontSize: 11, letterSpacing: 1.4, fontWeight: '700', marginTop: 8 },
+  heading: { fontSize: 30, fontWeight: '800', marginBottom: 20, marginTop: 4 },
   loading: { marginVertical: 36 },
-  state: { padding: 24, alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 12, gap: 8 },
-  body: { color: '#5D6A64', textAlign: 'center', lineHeight: 22 },
-  retry: { color: '#176B52', fontWeight: '700', padding: 8 },
+  state: { padding: 24, alignItems: 'center', borderRadius: 12, gap: 8 },
+  body: { textAlign: 'center', lineHeight: 22 },
+  retry: { fontWeight: '700', padding: 8 },
 })
