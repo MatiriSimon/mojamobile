@@ -3,11 +3,13 @@ import { Alert, StyleSheet, View, TextInput, Pressable, Text } from 'react-nativ
 import { supabase } from '@/lib/supabase'
 import { Link } from 'expo-router'
 import { useAppTheme } from '@/hooks/useColorScheme'
+import { Ionicons } from '@expo/vector-icons'
 
 export default function Signup() {
   const theme = useAppTheme()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   
   async function signUpWithEmail() {
@@ -44,16 +46,27 @@ export default function Signup() {
         />
       </View>
       <View style={styles.verticallySpaced}>
-        <TextInput
-          onChangeText={(text) => setPassword(text)}
-          value={password}
-          secureTextEntry={true}
-          placeholder="Password"
-          placeholderTextColor={theme.muted}
-          autoCapitalize={'none'}
-          selectionColor={theme.primary}
-          style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.accentBorder, color: theme.text }]}
-        />
+        <View style={[styles.passwordInput, { backgroundColor: theme.surface, borderColor: theme.accentBorder }]}>
+          <TextInput
+            onChangeText={(text) => setPassword(text)}
+            value={password}
+            secureTextEntry={!showPassword}
+            placeholder="Password"
+            placeholderTextColor={theme.muted}
+            autoCapitalize={'none'}
+            selectionColor={theme.primary}
+            style={[styles.passwordTextInput, { color: theme.text }]}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+            onPress={() => setShowPassword(!showPassword)}
+            hitSlop={8}
+            style={styles.visibilityToggle}
+          >
+            <Ionicons name={showPassword ? 'eye-off' : 'eye'} size={22} color={theme.muted} />
+          </Pressable>
+        </View>
       </View>
       <View style={[styles.verticallySpaced, styles.mt20]}>
         <Pressable
@@ -77,6 +90,9 @@ const styles = StyleSheet.create({
   verticallySpaced: { paddingTop: 4, paddingBottom: 4, alignSelf: 'stretch' },
   mt20: { marginTop: 20 },
   input: { borderWidth: 1, borderRadius: 8, padding: 12 },
+  passwordInput: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 8, paddingLeft: 12, paddingRight: 8 },
+  passwordTextInput: { flex: 1, paddingVertical: 12 },
+  visibilityToggle: { padding: 4 },
   button: { alignItems: 'center', borderRadius: 8, padding: 12 },
   buttonText: { fontWeight: '700' },
   disabled: { opacity: 0.6 },
